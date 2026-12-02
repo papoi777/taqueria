@@ -25,7 +25,9 @@ SECRET_KEY = 'django-insecure-c&j3#1phrn$g(wtt3x227x-%zy82f8vayrh5#v5e*mj9h-%@lf
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['.onrender.com']
+ALLOWED_HOSTS = ['taqueria-jcw9.onrender.com', 'localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = ['https://taqueria-jcw9.onrender.com']
+
 
 
 # Application definition
@@ -122,12 +124,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-import os # (Si no está importado arriba, o usa BASE_DIR / 'staticfiles' si usas pathlib)
+import os 
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Para que WhiteNoise sirva los archivos estáticos en Render:
+
 STORAGES = {
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
