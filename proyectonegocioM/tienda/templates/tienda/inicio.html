@@ -1,32 +1,40 @@
 {% extends 'base.html' %}
 
-{% block title %}Inicio - Mi Negocio{% endblock %}
+{% block title %}Inicio{% endblock %}
 
 {% block content %}
     <div class="card">
-        <h2>Bienvenido a Mi Negocio</h2>
+        <h2>Bienvenido a la Taquería El Toro</h2>
         <p>Software que crece con tu negocio.</p>
+        {% if user.is_authenticated %}
+            <p class="nota" style="margin-top:8px;">Usa el menú de la izquierda para ver el menú, mesas, empleados, stock o cobrar.</p>
+            <div style="margin-top:10px;">
+                <a href="{% url 'menu' %}" class="btn btn-primary">Tomar pedido</a>
+                <a href="{% url 'lista_mesas' %}" class="btn btn-primary">Mesas</a>
+                <a href="{% url 'pago' %}" class="btn btn-primary">Cobrar</a>
+            </div>
+        {% else %}
+            <p class="nota" style="margin-top:8px;">Inicia sesión para administrar el negocio.</p>
+        {% endif %}
     </div>
 
     <div class="card">
-        <h3>Categorías</h3>
-        <ul>
-            {% for categoria in categorias %}
-                <li>{{ categoria.nombre }}</li>
-            {% empty %}
-                <li>No hay categorías registradas.</li>
-            {% endfor %}
-        </ul>
-    </div>
-
-    <div class="card">
-        <h3>Productos Activos</h3>
-        <ul>
-            {% for producto in productos %}
-                <li>{{ producto.nombre }} - ${{ producto.precio }} (Stock: {{ producto.stock }})</li>
-            {% empty %}
-                <li>No hay productos activos.</li>
-            {% endfor %}
-        </ul>
+        <h2>Nuestro menú</h2>
+        {% regroup productos by categoria.nombre as grupos %}
+        {% for grupo in grupos %}
+            <h3 style="margin-top:10px;">{{ grupo.grouper }}</h3>
+            <table>
+                <tbody>
+                    {% for producto in grupo.list %}
+                    <tr>
+                        <td><strong>{{ producto.nombre }}</strong>{% if producto.descripcion %}<br><span class="nota">{{ producto.descripcion }}</span>{% endif %}</td>
+                        <td style="text-align:right; white-space:nowrap;"><strong>${{ producto.precio }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% empty %}
+            <p>No hay productos disponibles por el momento.</p>
+        {% endfor %}
     </div>
 {% endblock %}

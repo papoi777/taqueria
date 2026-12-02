@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Stock de ingredientes</h2>
+    {% if bajos %}
+    <p class="messages"><span class="error" style="display:block; padding:10px 14px; border-radius:8px; font-weight:700;">⚠️ {{ bajos }} ingrediente{{ bajos|pluralize }} con stock bajo.</span></p>
+    {% endif %}
+    <a href="{% url 'crear_ingrediente' %}" class="btn btn-success">+ Nuevo Ingrediente</a>
+    <table>
+        <thead>
+            <tr><th>Ingrediente</th><th>Cantidad</th><th>Unidad</th><th>Mínimo</th><th>Estado</th><th>Reabastecer</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            {% for i in ingredientes %}
+            <tr>
+                <td>{{ i.nombre }}</td>
+                <td>{{ i.cantidad|floatformat:"-3" }}</td>
+                <td>{{ i.unidad }}</td>
+                <td>{{ i.minimo|floatformat:"-3" }}</td>
+                <td>{% if i.bajo %}<span class="badge badge-bajo">BAJO</span>{% else %}<span class="badge badge-ok">OK</span>{% endif %}</td>
+                <td>
+                    <form method="post" action="{% url 'reabastecer' i.pk %}" class="en-linea">
+                        {% csrf_token %}
+                        <input type="number" name="sumar" step="0.001" min="0" placeholder="Sumar" aria-label="Cantidad a sumar" required>
+                        <button type="submit" class="btn btn-primary">+</button>
+                    </form>
+                </td>
+                <td class="acciones">
+                    <a href="{% url 'editar_ingrediente' i.pk %}" class="btn btn-warning">Editar</a>
+                    <a href="{% url 'eliminar_ingrediente' i.pk %}" class="btn btn-danger">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No hay ingredientes registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

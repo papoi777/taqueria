@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Pago{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Pago</h2>
+    {% if items %}
+    <table>
+        <thead><tr><th>Taco</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody>
+            {% for i in items %}
+            <tr>
+                <td>{{ i.producto.nombre }}</td>
+                <td>{{ i.cantidad }}</td>
+                <td>${{ i.producto.precio }}</td>
+                <td>${{ i.subtotal|floatformat:2 }}</td>
+                <td>
+                    <form method="post" action="{% url 'quitar_item' i.producto.pk %}" class="en-linea">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="total-grande">TOTAL: ${{ total|floatformat:2 }}</div>
+    <form method="post" action="{% url 'vaciar_pedido' %}" class="en-linea">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">Vaciar pedido</button>
+        <a href="{% url 'menu' %}" class="btn btn-primary">+ Agregar más</a>
+    </form>
+    {% else %}
+    <p>No hay nada en el pedido. <a href="{% url 'menu' %}">Ir al menú</a> para agregar tacos.</p>
+    {% endif %}
+</div>
+
+{% if items %}
+<div class="card">
+    <h3>Cobrar</h3>
+    {% if mesas %}
+    <form method="post" action="{% url 'cobrar' %}">
+        {% csrf_token %}
+        <div class="fila-form">
+            <div>
+                <label for="mesa">Mesa</label>
+                <select name="mesa" id="mesa" required>
+                    <option value="">— Elige una mesa —</option>
+                    {% for m in mesas %}
+                    <option value="{{ m.pk }}">Mesa {{ m.numero }} - {{ m.empleado.nombre|default:"Sin empleado asignado" }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="cliente">Cliente (opcional)</label>
+                <select name="cliente" id="cliente">
+                    <option value="">— Sin cliente —</option>
+                    {% for c in clientes %}<option value="{{ c.pk }}">{{ c.nombre }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="metodo_pago">Método de pago</label>
+                <select name="metodo_pago" id="metodo_pago">
+                    {% for valor, nombre in metodos %}<option value="{{ valor }}">{{ nombre }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="efectivo">Efectivo recibido $</label>
+                <input type="number" step="0.01" min="0" name="efectivo" id="efectivo" style="width:140px;" inputmode="decimal">
+            </div>
+        </div>
+        <p class="nota" style="margin-top:8px;">El efectivo solo se pide si el método es Efectivo. La transferencia queda pendiente hasta aprobarla en Registro de pagos.</p>
+        <p id="cambio" class="total-grande" style="font-size:22px;"></p>
+        <button type="submit" class="btn btn-success">Cobrar</button>
+    </form>
+    {% else %}
+    <p>No hay mesas ocupadas. Ocupa una primero en <a href="{% url 'lista_mesas' %}">Mesas</a>.</p>
+    {% endif %}
+</div>
+
+<script>
+(function () {
+    var total = parseFloat("{{ total|stringformat:'.2f' }}");
+    var efectivo = document.getElementById('efectivo');
+    var salida = document.getElementById('cambio');
+    if (!efectivo || !salida) { return; }
+    efectivo.addEventListener('input', function () {
+        var v = parseFloat(efectivo.value);
+        if (isNaN(v)) { salida.textContent = ''; return; }
+        var c = v - total;
+        salida.textContent = c >= 0 ? 'Cambio: $' + c.toFixed(2) : 'Faltan: $' + Math.abs(c).toFixed(2);
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

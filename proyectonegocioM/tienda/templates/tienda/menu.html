@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Menú{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Menú</h2>
+    <p class="nota">Elige la cantidad y agrega al pedido. Cuando termines, ve a Pago para cobrar.</p>
+
+    {% regroup productos by categoria.nombre as grupos %}
+    {% for grupo in grupos %}
+        <h3 style="margin-top:6px;">{{ grupo.grouper }}</h3>
+        <div class="rejilla">
+            {% for p in grupo.list %}
+            <form method="post" action="{% url 'agregar_pedido' p.pk %}" class="taco">
+                {% csrf_token %}
+                <strong>{{ p.nombre }}</strong>
+                <span class="desc">{{ p.descripcion|default:"" }}</span>
+                <span class="precio">${{ p.precio }}</span>
+                <div class="cant">
+                    <input type="number" name="cantidad" value="1" min="1" max="50" aria-label="Cantidad">
+                    <button type="submit" class="btn btn-primary">Agregar</button>
+                </div>
+            </form>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p>No hay productos disponibles. Agrégalos en la sección <a href="{% url 'lista_productos' %}">Productos</a>.</p>
+    {% endfor %}
+</div>
+
+{% if num_items %}
+<div class="barra-pedido">
+    <span>🧾 {{ num_items }} en el pedido · ${{ total|floatformat:2 }}</span>
+    <a href="{% url 'pago' %}" class="btn btn-primary">Ir a pagar</a>
+</div>
+{% endif %}
+{% endblock %}

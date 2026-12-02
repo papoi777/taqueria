@@ -1,85 +1,97 @@
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - Mi Negocio{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<h2 style="margin-bottom:20px;">📊 Panel de Control</h2>
-
-<!-- Tarjetas de resumen -->
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:25px;">
-  <div class="card" style="text-align:center;">
-    <h3 style="color:#2563eb;">{{ total_categorias }}</h3>
-    <p>Categorías</p>
-  </div>
-  <div class="card" style="text-align:center;">
-    <h3 style="color:#16a34a;">{{ total_productos }}</h3>
-    <p>Productos</p>
-  </div>
-  <div class="card" style="text-align:center;">
-    <h3 style="color:#d97706;">{{ total_clientes }}</h3>
-    <p>Clientes</p>
-  </div>
-  <div class="card" style="text-align:center;">
-    <h3 style="color:#dc2626;">{{ productos_sin_stock }}</h3>
-    <p>Sin stock</p>
-  </div>
+<div class="card">
+    <h2>📊 Panel de control</h2>
+    <p class="nota">Resumen del negocio. Las ventas cuentan solo pagos aprobados.</p>
 </div>
 
-<!-- Valor del inventario y activos -->
-<div class="card">
-  <h3>Resumen general</h3>
-  <p><strong>Productos activos:</strong> {{ productos_activos }}</p>
-  <p><strong>Valor estimado del inventario:</strong> ${{ valor_inventario }}</p>
+<div class="stats">
+    <div class="stat"><b>${{ ventas_hoy|floatformat:2 }}</b><span>Ventas de hoy</span></div>
+    <div class="stat"><b>{{ pedidos_hoy }}</b><span>Pedidos de hoy</span></div>
+    <div class="stat"><b>{{ mesas_ocupadas }} / {{ total_mesas }}</b><span>Mesas ocupadas</span></div>
+    <div class="stat"><b>${{ ventas_totales|floatformat:2 }}</b><span>Ventas totales</span></div>
+    <div class="stat"><b>{{ total_productos }}</b><span>Productos disponibles</span></div>
+    <div class="stat"><b>{{ total_empleados }}</b><span>Empleados</span></div>
+    <div class="stat"><b>{{ total_clientes }}</b><span>Clientes</span></div>
 </div>
 
-<!-- Productos por categoría -->
 <div class="card">
-  <h3>Productos por categoría</h3>
-  <table>
-    <thead>
-      <tr><th>Categoría</th><th># Productos</th></tr>
-    </thead>
-    <tbody>
-      {% for cat in por_categoria %}
-      <tr>
-        <td>{{ cat.nombre }}</td>
-        <td>{{ cat.num_productos }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="2">No hay categorías registradas.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+    <h3>⚠️ Ingredientes con stock bajo</h3>
+    <table>
+        <thead><tr><th>Ingrediente</th><th>Cantidad</th><th>Mínimo</th></tr></thead>
+        <tbody>
+            {% for i in ingredientes_bajos %}
+            <tr>
+                <td>{{ i.nombre }}</td>
+                <td><span class="badge badge-bajo">{{ i.cantidad|floatformat:"-3" }} {{ i.unidad }}</span></td>
+                <td>{{ i.minimo|floatformat:"-3" }} {{ i.unidad }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">Todo el stock está en orden. 👍</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'lista_ingredientes' %}" class="btn btn-primary" style="margin-top:12px;">Ver stock</a>
 </div>
 
-<!-- Últimos productos -->
 <div class="card">
-  <h3>Últimos productos agregados</h3>
-  <table>
-    <thead>
-      <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th></tr>
-    </thead>
-    <tbody>
-      {% for p in ultimos_productos %}
-      <tr>
-        <td>{{ p.id }}</td>
-        <td>{{ p.nombre }}</td>
-        <td>${{ p.precio }}</td>
-        <td>{{ p.stock }}</td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="4">No hay productos registrados.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  <a href="{% url 'lista_productos' %}" class="btn btn-primary" style="margin-top:15px;">Ver todos los productos</a>
+    <h3>🌮 Más vendidos</h3>
+    <table>
+        <thead><tr><th>Producto</th><th>Unidades vendidas</th></tr></thead>
+        <tbody>
+            {% for v in mas_vendidos %}
+            <tr><td>{{ v.producto__nombre }}</td><td>{{ v.total }}</td></tr>
+            {% empty %}
+            <tr><td colspan="2">Todavía no hay ventas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 
-<!-- Accesos rápidos -->
 <div class="card">
-  <h3>Accesos rápidos</h3>
-  <a href="{% url 'crear_producto' %}" class="btn btn-success">+ Nuevo Producto</a>
-  <a href="{% url 'crear_categoria' %}" class="btn btn-success">+ Nueva Categoría</a>
-  <a href="{% url 'crear_cliente' %}" class="btn btn-success">+ Nuevo Cliente</a>
+    <h3>Últimos pagos</h3>
+    <table>
+        <thead><tr><th>Código</th><th>Mesa</th><th>Monto</th><th>Método</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody>
+            {% for p in ultimos_pagos %}
+            <tr>
+                <td>{{ p.pk }}</td>
+                <td>{% if p.pedido.mesa %}{{ p.pedido.mesa.numero }}{% else %}-{% endif %}</td>
+                <td>${{ p.monto }}</td>
+                <td>{{ p.metodo_pago }}</td>
+                <td>{{ p.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{% if p.estado == 'Aprobado' %}<span class="badge badge-ok">Aprobado</span>{% else %}<span class="badge badge-pend">Pendiente</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">No hay pagos registrados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'lista_pagos' %}" class="btn btn-primary" style="margin-top:12px;">Ver registro de pagos</a>
+</div>
+
+<div class="card">
+    <h3>Productos por categoría</h3>
+    <table>
+        <thead><tr><th>Categoría</th><th># Productos</th></tr></thead>
+        <tbody>
+            {% for cat in por_categoria %}
+            <tr><td>{{ cat.nombre }}</td><td>{{ cat.num_productos }}</td></tr>
+            {% empty %}
+            <tr><td colspan="2">No hay categorías registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Accesos rápidos</h3>
+    <a href="{% url 'menu' %}" class="btn btn-primary">Tomar pedido</a>
+    <a href="{% url 'crear_producto' %}" class="btn btn-success">+ Nuevo Producto</a>
+    <a href="{% url 'crear_ingrediente' %}" class="btn btn-success">+ Nuevo Ingrediente</a>
+    <a href="{% url 'crear_empleado' %}" class="btn btn-success">+ Nuevo Empleado</a>
 </div>
 {% endblock %}

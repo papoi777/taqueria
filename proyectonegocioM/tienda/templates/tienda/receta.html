@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Receta{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Receta: {{ producto.nombre }}</h2>
+    <p class="nota">Indica cuánto de cada ingrediente gasta <strong>una</strong> unidad. Al cobrar, el stock se descuenta solo.</p>
+    <table>
+        <thead><tr><th>Ingrediente</th><th>Cantidad por unidad</th><th></th></tr></thead>
+        <tbody>
+            {% for r in receta %}
+            <tr>
+                <td>{{ r.ingrediente.nombre }}</td>
+                <td>{{ r.cantidad|floatformat:"-3" }} {{ r.ingrediente.unidad }}</td>
+                <td>
+                    <form method="post" action="{% url 'quitar_receta' r.pk %}" class="en-linea">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Quitar</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">Este producto no tiene receta; al venderlo no se descontará stock.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Agregar ingrediente a la receta</h3>
+    {% if form.ingrediente.field.queryset.exists %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Guardar en la receta</button>
+        <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Volver a productos</a>
+    </form>
+    {% else %}
+    <p>Primero registra ingredientes en <a href="{% url 'lista_ingredientes' %}">Stock</a>.</p>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Volver a productos</a>
+    {% endif %}
+</div>
+{% endblock %}

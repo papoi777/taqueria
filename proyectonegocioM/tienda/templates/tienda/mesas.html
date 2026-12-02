@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Mesas{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Mesas</h2>
+    <p class="nota">Verde = libre · Rojo = ocupada. Al cobrar un pedido la mesa se libera sola.</p>
+    <form method="post" action="{% url 'agregar_mesa' %}" class="en-linea">
+        {% csrf_token %}
+        <label for="capacidad"><strong>Lugares:</strong></label>
+        <input type="number" id="capacidad" name="capacidad" value="4" min="1" max="50">
+        <button type="submit" class="btn btn-success">+ Agregar mesa</button>
+    </form>
+
+    {% if not empleados %}
+    <p class="nota" style="margin-top:12px;">Para ocupar mesas primero registra empleados en <a href="{% url 'lista_empleados' %}">Empleados</a>.</p>
+    {% endif %}
+
+    <div class="rejilla-mesas">
+        {% for m in mesas %}
+        <div class="mesa {% if m.estado == 'Ocupada' %}ocupada{% else %}libre{% endif %}">
+            <div class="mesa-num">Mesa {{ m.numero }}</div>
+            <div>{{ m.capacidad }} lugares</div>
+            <div class="mesa-estado">
+                {% if m.estado == 'Ocupada' %}Atiende: {{ m.empleado.nombre|default:"—" }}{% else %}Libre{% endif %}
+            </div>
+
+            {% if empleados %}
+            <form method="post" action="{% url 'ocupar_mesa' m.pk %}">
+                {% csrf_token %}
+                <select name="empleado" aria-label="Empleado que atiende" required>
+                    <option value="">— Empleado —</option>
+                    {% for e in empleados %}
+                    <option value="{{ e.pk }}" {% if m.empleado_id == e.pk %}selected{% endif %}>{{ e.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">{% if m.estado == 'Ocupada' %}Cambiar empleado{% else %}Ocupar{% endif %}</button>
+            </form>
+            {% endif %}
+
+            {% if m.estado == 'Ocupada' %}
+            <form method="post" action="{% url 'liberar_mesa' m.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">Liberar</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'eliminar_mesa' m.pk %}" onsubmit="return confirm('¿Eliminar la mesa {{ m.numero }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Eliminar mesa</button>
+            </form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p>No hay mesas. Agrega la primera con el botón de arriba.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

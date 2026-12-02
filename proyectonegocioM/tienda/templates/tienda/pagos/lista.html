@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Registro de pagos{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Registro de pagos</h2>
+
+    <form method="get" class="fila-form">
+        <div>
+            <label for="q">Código o pedido</label>
+            <input type="text" id="q" name="q" value="{{ filtros.q }}" placeholder="Ej. 12" style="width:140px;">
+        </div>
+        <div>
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                <option value="Aprobado" {% if filtros.estado == 'Aprobado' %}selected{% endif %}>Aprobado</option>
+                <option value="Pendiente" {% if filtros.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+            </select>
+        </div>
+        <div>
+            <label for="desde">Desde</label>
+            <input type="date" id="desde" name="desde" value="{{ filtros.desde }}">
+        </div>
+        <div>
+            <label for="hasta">Hasta</label>
+            <input type="date" id="hasta" name="hasta" value="{{ filtros.hasta }}">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <a href="{% url 'lista_pagos' %}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <div style="margin-top:14px;">
+        <a href="{% url 'exportar_pagos_excel' %}?{{ querystring }}" class="btn btn-excel">Reporte Excel</a>
+        <a href="{% url 'exportar_pagos_pdf' %}?{{ querystring }}" class="btn btn-pdf">Reporte PDF</a>
+    </div>
+
+    <div class="total-grande" style="font-size:22px;">Total aprobado: ${{ total_aprobado|floatformat:2 }}</div>
+
+    <table>
+        <thead>
+            <tr><th>Código</th><th>Pedido</th><th>Mesa</th><th>Monto</th><th>Método</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            {% for p in pagos %}
+            <tr>
+                <td>{{ p.pk }}</td>
+                <td>{{ p.pedido_id }}</td>
+                <td>{% if p.pedido.mesa %}{{ p.pedido.mesa.numero }}{% else %}-{% endif %}</td>
+                <td>${{ p.monto }}</td>
+                <td>{{ p.metodo_pago }}</td>
+                <td>{{ p.fecha|date:"d/m/Y H:i" }}</td>
+                <td>{% if p.estado == 'Aprobado' %}<span class="badge badge-ok">Aprobado</span>{% else %}<span class="badge badge-pend">Pendiente</span>{% endif %}</td>
+                <td class="acciones">
+                    {% if p.estado == 'Pendiente' %}
+                    <form method="post" action="{% url 'aprobar_pago' p.pk %}" class="en-linea">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Aprobar</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'eliminar_pago' p.pk %}" class="en-linea" onsubmit="return confirm('¿Eliminar el pago {{ p.pk }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8">No hay pagos con esos filtros.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
