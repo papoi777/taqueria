@@ -1,14 +1,31 @@
-
 {% extends 'base.html' %}
 {% block title %}{{ titulo }}{% endblock %}
 {% block content %}
 <div class="card">
     <h2>{{ titulo }}</h2>
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
+        {% if producto and producto.foto_version %}
+            <p><strong>Foto actual</strong></p>
+            <img class="vista-previa" src="{% url 'foto_producto' producto.pk %}?v={{ producto.foto_version }}" alt="Foto actual">
+        {% endif %}
         {{ form.as_p }}
+        <img id="vista-previa" class="vista-previa" alt="Vista previa" style="display:none;">
         <button type="submit" class="btn btn-success">Guardar</button>
         <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
+<script>
+(function () {
+    var entrada = document.getElementById('id_foto');
+    var vista = document.getElementById('vista-previa');
+    if (!entrada || !vista) { return; }
+    entrada.addEventListener('change', function () {
+        var archivo = entrada.files && entrada.files[0];
+        if (!archivo) { vista.style.display = 'none'; return; }
+        vista.src = URL.createObjectURL(archivo);
+        vista.style.display = 'block';
+    });
+})();
+</script>
 {% endblock %}
