@@ -17,11 +17,9 @@ class Producto(models.Model):
     nombre = models.CharField(max_length=200)
     descripcion = models.TextField(blank=True, null=True)
     precio = models.DecimalField(max_digits=10, decimal_places=2)
-    # PROTECT: no se puede borrar una categoría que todavía tiene productos
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
-    activo = models.BooleanField(default=True)  # True = disponible en el menú
-    # 0 = sin foto; si tiene foto guarda la hora de subida (sirve para refrescar la imagen en el navegador)
+    activo = models.BooleanField(default=True) 
     foto_version = models.PositiveBigIntegerField(default=0)
 
     def __str__(self):
@@ -159,7 +157,6 @@ class Pedido(models.Model):
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name='detalles')
-    # PROTECT: un producto con ventas no se borra (márquelo como no disponible)
     producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
     cantidad = models.PositiveIntegerField()
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)

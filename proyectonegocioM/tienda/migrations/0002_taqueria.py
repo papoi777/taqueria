@@ -9,7 +9,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Producto: ya no usa "stock" (el stock ahora son los ingredientes)
         migrations.RemoveField(
             model_name='producto',
             name='stock',

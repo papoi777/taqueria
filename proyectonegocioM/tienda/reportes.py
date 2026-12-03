@@ -1,8 +1,3 @@
-"""Generadores de reportes (Excel y PDF) para el Registro de pagos.
-
-Reciben datos simples (listas) y devuelven los bytes del archivo, así que
-las vistas solo tienen que meterlos en un HttpResponse.
-"""
 import io
 
 ROJO = "B22222"

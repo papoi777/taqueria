@@ -1,6 +1,5 @@
 import datetime
 from decimal import Decimal, InvalidOperation
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -304,7 +303,6 @@ def editar_empleado(request, pk):
 def eliminar_empleado(request, pk):
     empleado = get_object_or_404(Empleado, pk=pk)
     if request.method == 'POST':
-        # Igual que en la app de escritorio: sus mesas quedan libres
         Mesa.objects.filter(empleado=empleado).update(empleado=None, estado=Mesa.LIBRE)
         empleado.delete()
         messages.success(request, 'Empleado eliminado correctamente.')
@@ -523,15 +521,13 @@ def cobrar(request):
             return redirect('pago')
 
     cliente = Cliente.objects.filter(pk=_entero(request.POST.get('cliente'), 0, 0, 10**9)).first()
-    aprobado = metodo != 'Transferencia'  # la transferencia queda pendiente hasta aprobarla
+    aprobado = metodo != 'Transferencia'  
 
     try:
         with transaction.atomic():
             mesa = Mesa.objects.select_for_update().filter(pk=mesa_id, estado=Mesa.OCUPADA).first()
             if mesa is None:
                 raise ErrorCobro('La mesa ya no está ocupada. Elija otra.')
-
-            # Ingredientes que gasta el pedido (según la receta de cada producto)
             necesario = {}
             for item in items:
                 for r in Receta.objects.filter(producto=item['producto']):
@@ -558,8 +554,6 @@ def cobrar(request):
             )
             for ing_id, gasto in necesario.items():
                 Ingrediente.objects.filter(pk=ing_id).update(cantidad=F('cantidad') - gasto)
-
-            # La mesa queda libre al pagar
             mesa.estado = Mesa.LIBRE
             mesa.empleado = None
             mesa.save(update_fields=['estado', 'empleado'])
