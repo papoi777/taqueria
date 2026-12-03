@@ -12,6 +12,9 @@
             {% for p in grupo.list %}
             <form method="post" action="{% url 'agregar_pedido' p.pk %}" class="taco">
                 {% csrf_token %}
+                <div class="taco-foto">
+                    {% if p.foto_version %}<img src="{% url 'foto_producto' p.pk %}?v={{ p.foto_version }}" alt="{{ p.nombre }}" loading="lazy">{% else %}🌮{% endif %}
+                </div>
                 <strong>{{ p.nombre }}</strong>
                 <span class="desc">{{ p.descripcion|default:"" }}</span>
                 <span class="precio">${{ p.precio }}</span>

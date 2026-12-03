@@ -18,8 +18,13 @@
     <div class="rejilla-mesas">
         {% for m in mesas %}
         <div class="mesa {% if m.estado == 'Ocupada' %}ocupada{% else %}libre{% endif %}">
-            <div class="mesa-num">Mesa {{ m.numero }}</div>
-            <div>{{ m.capacidad }} lugares</div>
+            <div class="zona-mesa">
+                {% for angulo in m.sillas %}<span class="silla" style="--ang: {{ angulo }}deg;"></span>{% endfor %}
+                <div class="redonda">
+                    <span class="mesa-num">Mesa {{ m.numero }}</span>
+                    <span class="mesa-lugares">{{ m.capacidad }} lugares</span>
+                </div>
+            </div>
             <div class="mesa-estado">
                 {% if m.estado == 'Ocupada' %}Atiende: {{ m.empleado.nombre|default:"—" }}{% else %}Libre{% endif %}
             </div>

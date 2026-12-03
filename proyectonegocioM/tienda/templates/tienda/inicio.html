@@ -27,6 +27,7 @@
                 <tbody>
                     {% for producto in grupo.list %}
                     <tr>
+                        <td style="width:64px;">{% if producto.foto_version %}<img class="miniatura" src="{% url 'foto_producto' producto.pk %}?v={{ producto.foto_version }}" alt="{{ producto.nombre }}" loading="lazy">{% else %}<span class="miniatura">🌮</span>{% endif %}</td>
                         <td><strong>{{ producto.nombre }}</strong>{% if producto.descripcion %}<br><span class="nota">{{ producto.descripcion }}</span>{% endif %}</td>
                         <td style="text-align:right; white-space:nowrap;"><strong>${{ producto.precio }}</strong></td>
                     </tr>

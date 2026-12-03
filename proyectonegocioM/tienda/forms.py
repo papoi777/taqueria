@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from . import fotos
 from .models import Categoria, Producto, Cliente, Empleado, Ingrediente
 
 
@@ -15,6 +16,40 @@ class CategoriaForm(forms.ModelForm):
 
 
 class ProductoForm(forms.ModelForm):
+    foto = forms.ImageField(
+        required=False, label='Foto (opcional)',
+        help_text='Súbela desde tu celular o computadora; se ajusta y se comprime sola.',
+        widget=forms.FileInput(attrs={'accept': 'image/*'}),
+    )
+    quitar_foto = forms.BooleanField(required=False, label='Quitar la foto actual')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._foto_bytes = None
+        # Solo tiene sentido "quitar foto" si el producto ya tiene una
+        if not (self.instance.pk and self.instance.foto_version):
+            self.fields.pop('quitar_foto')
+
+    def clean_foto(self):
+        archivo = self.cleaned_data.get('foto')
+        if archivo:
+            if archivo.size > 15 * 1024 * 1024:
+                raise forms.ValidationError('La foto pesa más de 15 MB.')
+            try:
+                self._foto_bytes = fotos.procesar(archivo)
+            except Exception:
+                raise forms.ValidationError('No se pudo leer la imagen. Prueba con otra foto (JPG o PNG).')
+        return archivo
+
+    def save(self, commit=True):
+        producto = super().save(commit=commit)
+        if commit:
+            if self._foto_bytes:
+                fotos.guardar(producto, self._foto_bytes)
+            elif self.cleaned_data.get('quitar_foto'):
+                fotos.quitar(producto)
+        return producto
+
     class Meta:
         model = Producto
         fields = ['nombre', 'descripcion', 'precio', 'categoria', 'activo']

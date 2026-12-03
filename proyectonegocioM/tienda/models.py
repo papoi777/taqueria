@@ -21,6 +21,8 @@ class Producto(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     activo = models.BooleanField(default=True)  # True = disponible en el menú
+    # 0 = sin foto; si tiene foto guarda la hora de subida (sirve para refrescar la imagen en el navegador)
+    foto_version = models.PositiveBigIntegerField(default=0)
 
     def __str__(self):
         return self.nombre
@@ -29,6 +31,19 @@ class Producto(models.Model):
         verbose_name = "Producto"
         verbose_name_plural = "Productos"
         ordering = ['nombre']
+
+
+class FotoProducto(models.Model):
+    """La foto vive en la base de datos (ya reducida) para no depender de carpetas del servidor."""
+    producto = models.OneToOneField(Producto, on_delete=models.CASCADE, related_name='foto')
+    imagen = models.BinaryField()
+
+    def __str__(self):
+        return "Foto de %s" % self.producto
+
+    class Meta:
+        verbose_name = "Foto de producto"
+        verbose_name_plural = "Fotos de productos"
 
 
 class Cliente(models.Model):
@@ -72,6 +87,12 @@ class Mesa(models.Model):
     empleado = models.ForeignKey(
         Empleado, null=True, blank=True, on_delete=models.SET_NULL, related_name='mesas'
     )
+
+    @property
+    def sillas(self):
+        """Ángulos (grados) para dibujar las sillas alrededor de la mesa redonda."""
+        n = min(self.capacidad, 12)
+        return [round(360 * i / n) for i in range(n)] if n > 0 else []
 
     def __str__(self):
         return "Mesa %s" % self.numero

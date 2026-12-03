@@ -6,12 +6,12 @@
     <a href="{% url 'crear_producto' %}" class="btn btn-success">+ Nuevo Producto</a>
     <table>
         <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Categoría</th><th>Disponible</th><th>Receta</th><th>Acciones</th></tr>
+            <tr><th>Foto</th><th>Nombre</th><th>Precio</th><th>Categoría</th><th>Disponible</th><th>Receta</th><th>Acciones</th></tr>
         </thead>
         <tbody>
             {% for producto in productos %}
             <tr>
-                <td>{{ producto.id }}</td>
+                <td>{% if producto.foto_version %}<img class="miniatura" src="{% url 'foto_producto' producto.pk %}?v={{ producto.foto_version }}" alt="" loading="lazy">{% else %}<span class="miniatura">🌮</span>{% endif %}</td>
                 <td>{{ producto.nombre }}{% if producto.descripcion %}<br><span class="nota">{{ producto.descripcion }}</span>{% endif %}</td>
                 <td>${{ producto.precio }}</td>
                 <td>{{ producto.categoria.nombre }}</td>

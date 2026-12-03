@@ -14,8 +14,8 @@ from django.views.decorators.http import require_POST
 from . import reportes
 from .forms import (CategoriaForm, ClienteForm, EmpleadoForm, IngredienteForm,
                     ProductoForm, RecetaForm)
-from .models import (Categoria, Cliente, DetallePedido, Empleado, Ingrediente,
-                     Mesa, Pago, Pedido, Producto, Receta)
+from .models import (Categoria, Cliente, DetallePedido, Empleado, FotoProducto,
+                     Ingrediente, Mesa, Pago, Pedido, Producto, Receta)
 
 
 # ---------- AYUDAS ----------
@@ -142,7 +142,7 @@ def lista_productos(request):
 @login_required
 def crear_producto(request):
     if request.method == 'POST':
-        form = ProductoForm(request.POST)
+        form = ProductoForm(request.POST, request.FILES)
         if form.is_valid():
             producto = form.save()
             messages.success(request, 'Producto creado. Ahora puede agregarle su receta.')
@@ -156,14 +156,15 @@ def crear_producto(request):
 def editar_producto(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
     if request.method == 'POST':
-        form = ProductoForm(request.POST, instance=producto)
+        form = ProductoForm(request.POST, request.FILES, instance=producto)
         if form.is_valid():
             form.save()
             messages.success(request, 'Producto actualizado correctamente.')
             return redirect('lista_productos')
     else:
         form = ProductoForm(instance=producto)
-    return render(request, 'tienda/productos/form.html', {'form': form, 'titulo': 'Editar Producto'})
+    return render(request, 'tienda/productos/form.html',
+                  {'form': form, 'titulo': 'Editar Producto', 'producto': producto})
 
 
 @login_required
@@ -178,6 +179,15 @@ def eliminar_producto(request, pk):
                                     'Mejor márquelo como no disponible.')
         return redirect('lista_productos')
     return render(request, 'tienda/productos/eliminar.html', {'producto': producto})
+
+
+def foto_producto(request, pk):
+    """Entrega la foto del producto (pública: se ve también en el inicio sin sesión)."""
+    foto = get_object_or_404(FotoProducto, producto_id=pk)
+    respuesta = HttpResponse(bytes(foto.imagen), content_type='image/jpeg')
+    # La URL lleva ?v=<versión>, así que al cambiar la foto el navegador la vuelve a pedir
+    respuesta['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return respuesta
 
 
 # ---------- RECETAS ----------

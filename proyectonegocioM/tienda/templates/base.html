@@ -172,7 +172,7 @@
 
         .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
         .taco {
-            display: flex; flex-direction: column; gap: 6px;
+            display: flex; flex-direction: column; gap: 6px; overflow: hidden;
             background: #FFE3A8; border: 2px solid #F0B24A; border-radius: 12px; padding: 14px;
         }
         .taco strong { font: 600 18px 'Oswald', Arial, sans-serif; color: var(--rojo-osc); }
@@ -188,14 +188,40 @@
             box-shadow: 0 4px 12px rgba(0, 0, 0, .25); font-weight: 700;
         }
 
-        .rejilla-mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-top: 14px; }
-        .mesa { border-radius: 12px; padding: 14px; text-align: center; border: 2px solid rgba(0, 0, 0, .15); }
-        .mesa.libre { background: var(--libre); }
-        .mesa.ocupada { background: var(--ocupada); }
-        .mesa .mesa-num { font: 600 22px 'Oswald', Arial, sans-serif; color: var(--rojo-osc); }
-        .mesa .mesa-estado { font-weight: 700; margin: 6px 0 10px; }
+        /* ---------- Mesas redondas con sillas ---------- */
+        .rejilla-mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 14px; }
+        .mesa { border-radius: 16px; padding: 14px 12px; text-align: center; border: 2px solid rgba(0, 0, 0, .10); }
+        .mesa.libre { background: #F1FAEE; --color: var(--libre); --color-osc: #5DAF58; }
+        .mesa.ocupada { background: #FCEDEB; --color: var(--ocupada); --color-osc: #C0504A; }
+        .zona-mesa { position: relative; width: 190px; height: 190px; margin: 0 auto 8px; }
+        .redonda {
+            position: absolute; top: 50%; left: 50%; width: 108px; height: 108px; margin: -54px 0 0 -54px;
+            border-radius: 50%; background: var(--color); border: 3px solid var(--color-osc);
+            box-shadow: inset 0 -6px 10px rgba(0, 0, 0, .10), 0 4px 8px rgba(0, 0, 0, .18);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+        }
+        .redonda .mesa-num { font: 600 21px 'Oswald', Arial, sans-serif; color: var(--rojo-osc); }
+        .redonda .mesa-lugares { font-size: 12px; font-weight: 700; color: var(--texto); }
+        .silla {
+            position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+            border-radius: 11px 11px 5px 5px; background: var(--color-osc); border: 2px solid rgba(0, 0, 0, .25);
+            transform: rotate(var(--ang)) translateY(-75px);
+        }
+        .mesa .mesa-estado { font-weight: 700; margin-bottom: 10px; min-height: 22px; }
         .mesa select { width: 100%; margin-bottom: 6px; }
         .mesa .btn { width: 100%; margin: 3px 0; }
+
+        /* ---------- Fotos de productos ---------- */
+        .taco-foto {
+            margin: -14px -14px 6px; aspect-ratio: 4 / 3; overflow: hidden; background: #FFD98A;
+            display: flex; align-items: center; justify-content: center; font-size: 46px;
+        }
+        .taco-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .miniatura {
+            width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: #FFD98A;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 26px; vertical-align: middle;
+        }
+        .vista-previa { max-width: 260px; width: 100%; border-radius: 12px; border: 2px solid var(--borde); display: block; margin: 6px 0; }
 
         footer { text-align: center; padding: 20px; color: #8a7358; font-size: 13px; }
 

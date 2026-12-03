@@ -34,6 +34,7 @@ urlpatterns = [
     path('productos/crear/', views.crear_producto, name='crear_producto'),
     path('productos/editar/<int:pk>/', views.editar_producto, name='editar_producto'),
     path('productos/eliminar/<int:pk>/', views.eliminar_producto, name='eliminar_producto'),
+    path('productos/<int:pk>/foto/', views.foto_producto, name='foto_producto'),
     path('productos/<int:pk>/receta/', views.receta_producto, name='receta_producto'),
     path('receta/quitar/<int:pk>/', views.quitar_receta, name='quitar_receta'),
 
